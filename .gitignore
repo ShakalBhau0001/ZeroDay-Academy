@@ -1,1 +1,12 @@
-
+venv/
+__pycache__/
+*.pyc
+instance/
+*.db
+*.sqlite3
+.env
+variable_tab_error.pdf
+.env
+instance/
+__pycache__/
+venv/
