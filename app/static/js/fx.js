@@ -5,8 +5,7 @@
   const chars = (cv.dataset.chars || '01').split('');
   const color = getComputedStyle(cv).getPropertyValue('--a').trim() || '#00ff41';
   let w = 0, h = 0, t = 0;
-  const size = () => { w = cv.width = cv.clientWidth; h = cv.height = cv.clientHeight; };
-  size(); addEventListener('resize', size);
+  const size = () => { w = cv.width = cv.clientWidth; h = cv.height = cv.clientHeight; }; size(); addEventListener('resize', size);
   const drops = Array.from({ length: 300 }, () => Math.random() * -40);
   const nodes = Array.from({ length: 30 }, () => ({ x: Math.random() * 1400, y: Math.random() * 400, vx: Math.random() - 0.5, vy: Math.random() - 0.5 }));
   const blips = Array.from({ length: 6 }, () => ({ a: Math.random() * 6.28, r: 0.2 + Math.random() * 0.75 }));
