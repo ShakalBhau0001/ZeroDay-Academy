@@ -1,1 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}ZERODAY missionlearn to defend{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%2305080a'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%2300ff41'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body data-zone="{% block zone %}home{% endblock %}">
+<div class="scan"></div>
+<header class="top">
+  <a class="logo" href="{{ url_for('main.index') }}">ZERO<b>DAY</b><span class="cur">_</span></a>
+  <nav>
+  {% if current_user.is_authenticated %}
+    {{ avatar_svg(current_user.avatar, 28) }}
+    <span class="who">root@{{ current_user.display_name }}</span>
+    <span class="pill">LV <b id="hud-level">{{ current_user.level }}</b></span>
+    <span class="pill">XP <b id="hud-xp">{{ current_user.total_xp }}</b></span>
+    <span class="pill">🔥 <b id="hud-streak">{{ current_user.current_streak }}</b></span>
+    <button class="btn sm" data-open-settings>[settings]</button>
+    <a class="btn sm" href="{{ url_for('auth.logout') }}">[exit]</a>
+  {% else %}
+    <a class="btn sm" href="{{ url_for('auth.login') }}">[login]</a>
+    <a class="btn sm solid" href="{{ url_for('auth.signup') }}">[sign up]</a>
+  {% endif %}
+  </nav>
+</header>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}">&gt; {{ m }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+<footer>ZERODAY -> educational and learning purposes only. Hack only what you own or have written permission to test.</footer>
 
+{% if current_user.is_authenticated %}
+<dialog id="settings"><div class="term-bar"><i></i><i></i><i></i><span>root@zeroday: ~/settings</span></div>
+<div class="dlg">
+  <form method="post" action="{{ url_for('auth.update_profile') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>display name<input name="display_name" value="{{ current_user.display_name }}" maxlength="40" required></label><button class="btn sm solid">save name</button></form>
+  <form method="post" action="{{ url_for('auth.update_avatar') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>choose avatar</label><div class="avs">{% for k in AVATARS %}<label class="avp"><input type="radio" name="avatar" value="{{ k }}" {{ 'checked' if current_user.avatar == k }}>{{ avatar_svg(k, 44) }}</label>{% endfor %}</div><button class="btn sm solid">equip</button></form>
+  <form method="post" action="{{ url_for('auth.change_password') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>current password<input type="password" name="current_password" required></label>
+    <label>new password<input type="password" name="new_password" minlength="6" required></label>
+    <label>confirm new password<input type="password" name="confirm_password" minlength="6" required></label><button class="btn sm solid">change password</button></form>
+  <form method="post" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('Delete your account and all progress forever?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn sm danger">delete account</button></form>
+  <a href="{{ github_url }}" target="_blank" rel="noopener">report a bug</a> · <button class="btn sm" data-close>[close]</button>
+</div></dialog>
+<script>
+  const dlg = document.getElementById('settings');
+  document.querySelectorAll('[data-open-settings]').forEach(b => b.onclick = () => dlg.showModal());
+  document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => dlg.close());
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/fx.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
