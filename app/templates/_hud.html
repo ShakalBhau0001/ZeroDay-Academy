@@ -1,1 +1,8 @@
-
+<section class="hud">
+  <canvas id="fx" data-fx="{{ t.fx }}" data-chars="{{ t.chars }}"></canvas>
+  <div class="hud-in">
+    <div class="hud-tag">{{ t.icon }} ZONE // {{ t.codename }}</div>
+    <h1>{{ title }}</h1>
+    <div class="hud-lines">{% for l in t.hud %}<span>{{ l }}</span>{% endfor %}</div>
+  </div>
+</section>
