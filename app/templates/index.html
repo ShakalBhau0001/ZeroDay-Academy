@@ -1,1 +1,41 @@
-
+{% extends "base.html" %}
+{% block content %}
+<section class="hud big">
+  <canvas id="fx" data-fx="rain" data-chars="01"></canvas>
+  <div class="hud-in">
+    <div class="hud-tag">$ ./zeroday --start --ethical</div>
+    <h1>LEARN CYBERSECURITY<br>BY HACKING <span class="hl">ETHICALLY</span></h1>
+    <p class="sub">Real Python runs inside your browser. Pick a zone, finish missions, earn XP, become a defender.</p>
+    <a class="btn solid big" href="{{ url_for('main.lesson', slug=hero.slug) if current_user.is_authenticated else url_for('auth.signup') }}">
+      {% if current_user.is_authenticated and completed %}&gt; CONTINUE: {{ hero.title }}{% else %}&gt; START FIRST MISSION{% endif %}</a>
+  </div>
+</section>
+<div class="wrap">
+{% if current_user.is_authenticated %}
+  <div class="panel dash">
+    {{ avatar_svg(current_user.avatar, 72) }}
+    <div class="dash-main">
+      <div class="dash-name">{{ current_user.display_name }} <span class="rank">[{{ RANKS[[(current_user.level - 1) // 6, 9]|min] }}]</span></div>
+      <div class="dash-meta">LV {{ current_user.level }} · {{ current_user.total_xp }} XP · 🔥 {{ current_user.current_streak }} day streak · {{ completed|length }}/{{ zones|sum(attribute='total') }} missions</div>
+      <div class="bar"><div style="width:{{ percent }}%"></div></div>
+    </div>
+  </div>
+{% endif %}
+<div class="prompt">root@zeroday:~$ ls zones/</div>
+<div class="zones">
+  {% for z in zones %}
+  <a class="zone" data-zone="{{ z.t.slug }}" href="{{ url_for('main.zone', slug=z.t.slug) }}">
+    <div class="z-ico">{{ z.t.icon }}</div>
+    <div class="z-name">{{ z.t.codename }}</div>
+    <div class="z-sub">{{ z.topic }} · {{ z.total }} mission{{ 's' if z.total != 1 }}</div>
+    <div class="bar"><div style="width:{{ (z.done * 100 // z.total) if z.total else 0 }}%"></div></div>
+    <div class="z-go">{{ z.done }}/{{ z.total }} cleared · ENTER &gt;</div>
+  </a>
+  {% endfor %}
+</div>
+</div>
+{% if all_complete %}
+<div class="modal" id="win"><div class="panel"><h2>ACCESS GRANTED</h2><p>All zones cleared. You are an ELITE DEFENDER.</p><button class="btn solid" onclick="document.getElementById('win').remove();sessionStorage.winSeen=1">[continue]</button></div></div>
+<script>if (sessionStorage.winSeen) document.getElementById('win').remove();</script>
+{% endif %}
+{% endblock %}
