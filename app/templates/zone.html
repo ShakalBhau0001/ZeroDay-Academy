@@ -1,1 +1,20 @@
-
+{% extends "base.html" %}
+{% block title %}{{ t.codename }} // ZERODAY{% endblock %}
+{% block zone %}{{ t.slug }}{% endblock %}
+{% block content %}
+{% set title = t.codename %}{% include "_hud.html" %}
+<div class="wrap">
+  <a class="back" href="{{ url_for('main.index') }}">&lt; cd ..</a>
+  <div class="prompt">root@{{ t.host }}:~$ ls -l missions/</div>
+  <div class="missions">
+  {% for l in lessons %}
+    {% set st = 'done' if l.slug in completed else ('open' if unlocked[l.slug] else 'locked') %}
+    {% if st == 'locked' %}<div class="mission locked">{% else %}<a class="mission {{ st }}" href="{{ url_for('main.lesson', slug=l.slug) }}">{% endif %}
+      <span class="m-no">{{ '%02d' % l.order }}</span>
+      <span class="m-body"><b>{{ l.title }}</b></span>
+      <span class="m-xp">{{ '[CLEARED]' if st == 'done' else ('[LOCKED]' if st == 'locked' else '+%d XP' % l.xp) }}</span>
+    {% if st == 'locked' %}</div>{% else %}</a>{% endif %}
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}
