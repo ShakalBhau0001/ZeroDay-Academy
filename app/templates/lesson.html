@@ -1,1 +1,42 @@
-
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} // ZERODAY{% endblock %}
+{% block zone %}{{ t.slug }}{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>{% endblock %}
+{% block content %}
+{% set title = lesson.title %}{% include "_hud.html" %}
+<div class="wrap">
+  <a class="back" href="{{ url_for('main.zone', slug=t.slug) }}">&lt; cd ../{{ t.slug }}</a>
+  <div class="lesson-grid">
+    <aside class="panel brief">
+      <div class="panel-h">## MISSION {{ '%02d' % lesson.order }} BRIEF</div>
+      {{ lesson.story_html | safe }}
+      <div class="panel-h">## OBJECTIVE</div>
+      <div class="obj">{{ lesson.challenge_html | safe }}</div>
+    </aside>
+    <section class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>root@{{ t.host }}: ~/{{ t.file }}</span></div>
+      <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off">{{ lesson.starter_code }}</textarea>
+      <div class="term-run"><button id="run-btn" disabled>LOADING...</button><span id="run-status" class="run-status">booting python sandbox...</span></div>
+      <div class="out-h">stdout</div>
+      <pre id="output" class="out">&gt; waiting for execution_</pre>
+      <div id="result-banner" class="result {{ 'show' if completed }}">
+        <b>ACCESS GRANTED</b><span id="result-text">{{ lesson.success_message }} +{{ lesson.xp }} XP</span>
+        {% if next_slug %}<a class="btn solid" href="{{ url_for('main.lesson', slug=next_slug) }}">NEXT MISSION &gt;</a>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const LESSON_SLUG = {{ lesson.slug | tojson }};
+  const CHECK_PATTERN = {{ lesson.check_pattern | tojson }};
+  const SUCCESS_MESSAGE = {{ lesson.success_message | tojson }};
+  const XP_REWARD = {{ lesson.xp | tojson }};
+  const IS_LOGGED_IN = {{ current_user.is_authenticated | tojson }};
+  const ALREADY_COMPLETED = {{ completed | tojson }};
+  const IS_FINAL_LESSON = {{ (next_slug is none) | tojson }};
+  const CSRF_TOKEN = {{ csrf_token() | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/lesson.js') }}"></script>
+{% endblock %}
