@@ -1,1 +1,12 @@
-
+{% extends "base.html" %}
+{% block title %}Login // ZERODAY{% endblock %}
+{% block content %}
+<div class="wrap narrow"><div class="term">
+  <div class="term-bar"><i></i><i></i><i></i><span>root@zeroday: ~/login</span></div>
+  <form method="post" class="dlg"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>email<input type="email" name="email" required autofocus></label>
+    <label>password<input type="password" name="password" required></label>
+    <button class="btn solid big">&gt; AUTHENTICATE</button>
+    <p class="links"><a href="{{ url_for('auth.signup') }}">create account</a> · <a href="{{ url_for('auth.forgot_password') }}">forgot password?</a></p>
+  </form></div></div>
+{% endblock %}
