@@ -8,7 +8,6 @@ def create_app():
     app = Flask(__name__)
     app.config.from_object("config.Config")
     INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
-
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
