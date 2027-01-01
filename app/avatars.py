@@ -8,7 +8,6 @@ PALETTE = {
     "c": "#00e5ff",
     "r": "#ff3860",
 }
-
 AVATARS = {
     "hacker": [
         "..dddd..",
