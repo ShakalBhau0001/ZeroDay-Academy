@@ -30,9 +30,7 @@ def generate_reset_token(email):
 
 def verify_reset_token(token, max_age_seconds=3600):
     try:
-        return _get_reset_serializer().loads(
-            token, salt=RESET_SALT, max_age=max_age_seconds
-        )
+        return _get_reset_serializer().loads(token, salt=RESET_SALT, max_age=max_age_seconds)
     except (SignatureExpired, BadSignature):
         return None
 
@@ -60,7 +58,10 @@ def signup():
         db.session.add(user)
         db.session.commit()
         login_user(user)
-        flash(f"Welcome to ZERODAY, {user.display_name}! Let's start hacking (ethically).","success",)
+        flash(
+            f"Welcome to ZERODAY, {user.display_name}! Let's start hacking (ethically).",
+            "success",
+        )
         return redirect(url_for("main.index"))
 
     return render_template("signup.html")
@@ -81,7 +82,10 @@ def login():
             return render_template("login.html")
 
         login_user(user)
-        flash(f"Welcome back, {user.display_name}! Let's start hacking (Ethically).","success",)
+        flash(
+            f"Welcome back, {user.display_name}! Let's start hacking (Ethically).",
+            "success",
+        )
         next_url = request.args.get("next")
         return redirect(next_url or url_for("main.index"))
 
@@ -183,7 +187,6 @@ VALID_AVATARS = set(AVATARS)
 @login_required
 def update_avatar():
     choice = request.form.get("avatar", "")
-
     if choice not in VALID_AVATARS:
         flash("That's not a valid avatar.", "error")
         return redirect(request.referrer or url_for("main.index"))
@@ -200,7 +203,6 @@ def change_password():
     current_password = request.form.get("current_password", "")
     new_password = request.form.get("new_password", "")
     confirm_password = request.form.get("confirm_password", "")
-
     if not current_user.check_password(current_password):
         flash("Current password is incorrect.", "error")
         return redirect(request.referrer or url_for("main.index"))
